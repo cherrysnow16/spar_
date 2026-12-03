@@ -1,0 +1,49 @@
+hydra:
+  searchpath:
+    - file://verl/trainer/config
+
+defaults:
+  - ppo_trainer
+  - _self_
+
+data:
+  gen_batch_size: ${data.train_batch_size}
+
+reward_model:
+  reward_manager: episode
+  overlong_buffer:
+    enable: False
+    len: 0
+    penalty_factor: 0.0
+    log: False
+
+algorithm:
+  adv_estimator: spar
+  gamma: 0.10
+  spar:
+    step_advantage_w: 1.0
+    episode_advantage_w: 1.0
+    mode: "mean_std_norm"  # mean_std_norm | mean_norm
+    # subgoal label: text = LSH-merged subgoal strings | action = from the action at the assigned step (ALFWorld)
+    #                  or the action itself (SciWorld)
+    #                | action_lsh = action with its argument, LSH-merged search queries (WebShop)
+    subgoal_label: "text"
+    lsh_threshold: 0.6
+    # GraphGPO graph options (same meaning as algorithm.graphgpo.*)
+    normalize_distance: False
+    enable_similarity: False
+    similarity_thresh: 0.95
+  spar_belief_max_tokens: 1024  # subgoal responses are ~100-200 tokens; caps a runaway reasoning field
+
+env:
+  alfworld:
+    eval_dataset: eval_in_distribution
+  sciworld:
+    simplifications_preset: easy
+    variations_idx_path: null  # null: agent_system/environments/env_package/sciworld/variations_idx/L0_idx.json
+
+trainer:
+  project_name: verl-spar
+  val_out: False
+  val_only: False
+  test_only: False
